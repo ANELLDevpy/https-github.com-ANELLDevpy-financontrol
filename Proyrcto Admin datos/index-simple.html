@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanControl - Calculador Financiero (Solo HTML/CSS)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <style>
+        /* Estilos adicionales para funcionalidad CSS pura */
+        .calculadora-section {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        
+        .resultados-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        #calcular:checked ~ .resultados-section {
+            display: block;
+            opacity: 1;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content:target {
+            display: block;
+        }
+        
+        .nav-link.active {
+            color: var(--neon-green) !important;
+            background: rgba(0,255,65,0.1) !important;
+            border-bottom: 2px solid var(--neon-green) !important;
+        }
+        
+        /* Animaciones CSS puras */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Tooltips con CSS */
+        .tooltip-css {
+            position: relative;
+        }
+        
+        .tooltip-css::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-green);
+            color: var(--dark-bg);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .tooltip-css:hover::after {
+            opacity: 1;
+        }
+        
+        /* Efectos de carga con CSS */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Grid de tarjetas responsive */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        /* Formularios con validación CSS */
+        .form-control:invalid {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px rgba(255,0,110,0.3);
+        }
+        
+        .form-control:valid {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0,255,65,0.3);
+        }
+        
+        /* Navegación con CSS */
+        .nav-pure-css {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            border-bottom: 2px solid var(--neon-green);
+        }
+        
+        .nav-pure-css li {
+            margin-right: 1rem;
+        }
+        
+        .nav-pure-css a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 1rem;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-pure-css a:hover,
+        .nav-pure-css a:focus {
+            color: var(--neon-blue);
+            background: rgba(0,212,255,0.1);
+        }
+        
+        .nav-pure-css a.active {
+            color: var(--neon-green);
+            border-bottom: 2px solid var(--neon-green);
+        }
+        
+        /* Modal con CSS puro */
+        .modal-css {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal-css:target {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+        
+        .modal-content-css {
+            background: var(--card-bg);
+            border: 1px solid var(--neon-green);
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(0,255,65,0.5);
+        }
+        
+        .close-modal {
+            float: right;
+            color: var(--neon-pink);
+            text-decoration: none;
+            font-size: 1.5rem;
+        }
+        
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Loading spinner con CSS */
+        .spinner-css {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0,255,65,0.3);
+            border-top: 3px solid var(--neon-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Tabs funcionales con CSS */
+        .tabs-container {
+            margin-top: 2rem;
+        }
+        
+        .tab-input {
+            display: none;
+        }
+        
+        .tab-label {
+            display: inline-block;
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-label:hover {
+            color: var(--neon-blue);
+            background: rgba(0,212,255,0.1);
+        }
+        
+        .tab-input:checked + .tab-label {
+            color: var(--neon-green);
+            background: rgba(0,255,65,0.1);
+            border-bottom: 2px solid var(--neon-green);
+        }
+        
+        .tab-panel {
+            display: none;
+            padding: 2rem 0;
+        }
+        
+        .tab-input:checked ~ .tab-panel {
+            display: block;
+        }
+        
+        /* Progress bars animados con CSS */
+        .progress-animated {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-animated::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progress-shine 2s infinite;
+        }
+        
+        @keyframes progress-shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        /* Cards con efecto flip */
+        .card-flip {
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card-flip:hover .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-calculator me-2"></i>FinanControl
+            </a>
+            <div class="navbar-text">
+                <i class="fas fa-user-circle me-1"></i>
+                <span>Carlos Ramirez</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Calculadora Principal -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm fade-in">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-calculator me-2"></i>Calculadora Financiera</h5>
+                    </div>
+                    <div class="card-body">
+                        <form>
+                            <input type="checkbox" id="calcular" style="display: none;">
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="periodo" class="form-label">Período de Pago</label>
+                                    <select class="form-select" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="semanal">Semanal</option>
+                                        <option value="quincenal">Quincenal</option>
+                                        <option value="mensual">Mensual</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="ingreso" class="form-label">Ingreso del Período</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="fechaInicio" class="form-label">Fecha de Inicio</label>
+                                    <input type="date" class="form-control" value="2024-05-01" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="renta" class="form-label">Renta</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="7000">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="servicios" class="form-label">Servicios (Luz, Agua, Internet, etc.)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="1080">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="transporte" class="form-label">Transporte</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="900">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="alimentacion" class="form-label">Alimentación</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="1200">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="gustos" class="form-label">Gustos Personales</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="450">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="ahorro" class="form-label">Ahorro</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" value="2000">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <label for="calcular" class="btn btn-success btn-lg">
+                                    <i class="fas fa-calculator me-2"></i>Calcular
+                                </label>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados (se muestra al hacer click en calcular) -->
+        <div class="row mb-4 resultados-section">
+            <div class="col-12">
+                <div class="card shadow-sm fade-in">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Resultados del Cálculo</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="alert alert-success">
+                                    <h6>Ingreso Total del Período:</h6>
+                                    <h4>$28,500.00</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-danger">
+                                    <h6>Total Gastos Fijos:</h6>
+                                    <h4>$12,630.00</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-primary">
+                                    <h6>Disponible para Gastar:</h6>
+                                    <h4>$15,870.00</h4>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="alert alert-warning">
+                                    <h6>Diario disponible:</h6>
+                                    <h4>$529.00</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-info">
+                                    <h6>Semanal disponible:</h6>
+                                    <h4>$3,703.00</h4>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-success progress-animated" style="width: 100%">Ingresos: 100%</div>
+                                <div class="progress-bar bg-danger progress-animated" style="width: 44.3%">Gastos: 44.3%</div>
+                                <div class="progress-bar bg-primary progress-animated" style="width: 55.7%">Disponible: 55.7%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs funcionales con CSS puro -->
+        <div class="tabs-container">
+            <div class="row">
+                <div class="col-12">
+                    <input type="radio" name="tab" id="dashboard-tab" class="tab-input" checked>
+                    <label for="dashboard-tab" class="tab-label">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </label>
+                    
+                    <input type="radio" name="tab" id="ingresos-tab" class="tab-input">
+                    <label for="ingresos-tab" class="tab-label">
+                        <i class="fas fa-plus-circle me-2"></i>Ingresos
+                    </label>
+                    
+                    <input type="radio" name="tab" id="gastos-tab" class="tab-input">
+                    <label for="gastos-tab" class="tab-label">
+                        <i class="fas fa-minus-circle me-2"></i>Gastos
+                    </label>
+                    
+                    <input type="radio" name="tab" id="reportes-tab" class="tab-input">
+                    <label for="reportes-tab" class="tab-label">
+                        <i class="fas fa-chart-bar me-2"></i>Reportes
+                    </label>
+                    
+                    <!-- Dashboard Panel -->
+                    <div class="tab-panel">
+                        <div class="dashboard-grid">
+                            <div class="card text-white bg-success fade-in">
+                                <div class="card-body">
+                                    <h5 class="card-title">Ingresos Mensuales</h5>
+                                    <h2>$28,500.00</h2>
+                                </div>
+                            </div>
+                            <div class="card text-white bg-danger fade-in">
+                                <div class="card-body">
+                                    <h5 class="card-title">Gastos Mensuales</h5>
+                                    <h2>$19,180.00</h2>
+                                </div>
+                            </div>
+                            <div class="card text-white bg-primary fade-in">
+                                <div class="card-body">
+                                    <h5 class="card-title">Balance</h5>
+                                    <h2>$9,320.00</h2>
+                                </div>
+                            </div>
+                            <div class="card text-white bg-warning fade-in">
+                                <div class="card-body">
+                                    <h5 class="card-title">Ahorro Total</h5>
+                                    <h2>$15,000.00</h2>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card fade-in">
+                                    <div class="card-header">
+                                        <h6>Últimos Movimientos</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background: rgba(0,0,0,0.3);">
+                                            <div>
+                                                <span class="badge bg-success">+ $3,500.00</span>
+                                                <small class="ms-2 text-secondary">Freelance</small>
+                                            </div>
+                                            <small class="text-muted">10/05/2024</small>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background: rgba(0,0,0,0.3);">
+                                            <div>
+                                                <span class="badge bg-danger">- $7,000.00</span>
+                                                <small class="ms-2 text-secondary">Renta</small>
+                                            </div>
+                                            <small class="text-muted">02/05/2024</small>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" style="background: rgba(0,0,0,0.3);">
+                                            <div>
+                                                <span class="badge bg-danger">- $1,200.00</span>
+                                                <small class="ms-2 text-secondary">Supermercado</small>
+                                            </div>
+                                            <small class="text-muted">03/05/2024</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card fade-in">
+                                    <div class="card-header">
+                                        <h6>Resumen de Categorías</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span>Renta</span>
+                                                <span class="badge bg-success">$7,000</span>
+                                            </div>
+                                            <div class="progress mt-1" style="height: 10px;">
+                                                <div class="progress-bar bg-success" style="width: 36.5%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span>Alimentación</span>
+                                                <span class="badge bg-primary">$1,200</span>
+                                            </div>
+                                            <div class="progress mt-1" style="height: 10px;">
+                                                <div class="progress-bar bg-primary" style="width: 6.3%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span>Transporte</span>
+                                                <span class="badge bg-warning">$900</span>
+                                            </div>
+                                            <div class="progress mt-1" style="height: 10px;">
+                                                <div class="progress-bar bg-warning" style="width: 4.7%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ingresos Panel -->
+                    <div class="tab-panel">
+                        <div class="card fade-in">
+                            <div class="card-header">
+                                <h5>Registrar Nuevo Ingreso</h5>
+                            </div>
+                            <div class="card-body">
+                                <form>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="ingresoCategoria" class="form-label">Categoría</label>
+                                            <select class="form-select" required>
+                                                <option value="">Seleccionar...</option>
+                                                <option value="salario">Salario</option>
+                                                <option value="freelance">Freelance</option>
+                                                <option value="bonos">Bonos</option>
+                                                <option value="otros">Otros</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="ingresoMonto" class="form-label">Monto</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" class="form-control" step="0.01" min="0" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="ingresoFecha" class="form-label">Fecha</label>
+                                            <input type="date" class="form-control" value="2024-05-01" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="ingresoDescripcion" class="form-label">Descripción</label>
+                                        <textarea class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-plus me-2"></i>Agregar Ingreso
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gastos Panel -->
+                    <div class="tab-panel">
+                        <div class="card fade-in">
+                            <div class="card-header">
+                                <h5>Registrar Nuevo Gasto</h5>
+                            </div>
+                            <div class="card-body">
+                                <form>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="gastoCategoria" class="form-label">Categoría</label>
+                                            <select class="form-select" required>
+                                                <option value="">Seleccionar...</option>
+                                                <option value="renta">Renta</option>
+                                                <option value="supermercado">Supermercado</option>
+                                                <option value="gasolina">Gasolina</option>
+                                                <option value="transporte">Transporte</option>
+                                                <option value="restaurantes">Restaurantes</option>
+                                                <option value="tarjeta">Tarjeta de Crédito</option>
+                                                <option value="internet">Internet</option>
+                                                <option value="telefono">Teléfono</option>
+                                                <option value="streaming">Streaming</option>
+                                                <option value="ropa">Ropa</option>
+                                                <option value="salud">Salud</option>
+                                                <option value="entretenimiento">Entretenimiento</option>
+                                                <option value="otros">Otros</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="gastoMonto" class="form-label">Monto</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" class="form-control" step="0.01" min="0" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="gastoFecha" class="form-label">Fecha</label>
+                                            <input type="date" class="form-control" value="2024-05-01" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="gastoDescripcion" class="form-label">Descripción</label>
+                                        <textarea class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-minus me-2"></i>Agregar Gasto
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reportes Panel -->
+                    <div class="tab-panel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card fade-in">
+                                    <div class="card-header">
+                                        <h6>Resumen Mensual</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <h6>Ingresos vs Gastos</h6>
+                                            <div class="progress" style="height: 30px;">
+                                                <div class="progress-bar bg-success" style="width: 59.7%">Ingresos: 59.7%</div>
+                                                <div class="progress-bar bg-danger" style="width: 40.3%">Gastos: 40.3%</div>
+                                            </div>
+                                        </div>
+                                        <div class="row text-center">
+                                            <div class="col-6">
+                                                <h5 class="text-success">$28,500</h5>
+                                                <small>Total Ingresos</small>
+                                            </div>
+                                            <div class="col-6">
+                                                <h5 class="text-danger">$19,180</h5>
+                                                <small>Total Gastos</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card fade-in">
+                                    <div class="card-header">
+                                        <h6>Tendencia de Ahorro</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="text-center">
+                                            <h3 class="text-primary">$36,820</h3>
+                                            <p>Ahorro Acumulado</p>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-info progress-animated" style="width: 73.6%">73.6%</div>
+                                            </div>
+                                            <small class="text-muted">Meta: $50,000</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p>&copy; 2024 FinanControl - Versión CSS Puro</p>
+        </div>
+    </footer>
+
+    <!-- Modal CSS puro para demostración -->
+    <div id="modal-demo" class="modal-css">
+        <div class="modal-content-css">
+            <a href="#" class="close-modal">&times;</a>
+            <h4 class="text-success mb-3">¡Bienvenido a FinanControl!</h4>
+            <p>Esta es una versión puramente HTML/CSS de la aplicación financiera.</p>
+            <p>Todas las interacciones funcionan con CSS puro, sin JavaScript.</p>
+            <a href="#" class="btn btn-primary">Cerrar</a>
+        </div>
+    </div>
+
+    <!-- Botón para abrir modal -->
+    <div class="text-center mt-3">
+        <a href="#modal-demo" class="btn btn-info tooltip-css" data-tooltip="Haz clic para ver demo">
+            <i class="fas fa-info-circle me-2"></i>Ver Información
+        </a>
+    </div>
+</body>
+</html>
